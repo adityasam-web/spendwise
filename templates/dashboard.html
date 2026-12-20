@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Dashboard | SpendWise{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">YOUR FINANCIAL SNAPSHOT</p><h1>Dashboard<span class="dot">.</span></h1><p class="muted">Here’s how your money is looking today.</p></div><div class="today-pill">✦ &nbsp; {{ rows|length }} transactions</div></div>
+<section class="stats">
+ <article class="stat balance"><div class="stat-top"><span>Total balance</span><span class="stat-icon">↗</span></div><h2>₹{{ "%.2f"|format(balance) }}</h2><p>Income minus expenses</p></article>
+ <article class="stat"><div class="stat-top"><span>Total income</span><span class="stat-icon green">＋</span></div><h2>₹{{ "%.2f"|format(income) }}</h2><p class="positive">Money coming in</p></article>
+ <article class="stat"><div class="stat-top"><span>Total expenses</span><span class="stat-icon coral">−</span></div><h2>₹{{ "%.2f"|format(expense) }}</h2><p class="negative">Money going out</p></article>
+</section>
+<section class="content-grid">
+ <div class="panel add-panel"><div class="panel-heading"><div><p class="eyebrow">QUICK ACTION</p><h3>Add transaction</h3></div><span class="round-icon">＋</span></div>
+ <form method="POST" action="{{ url_for('add_transaction') }}" class="transaction-form">
+  <label>Description</label><input name="title" placeholder="e.g. Grocery shopping" required maxlength="80">
+  <div class="two-col"><div><label>Amount (₹)</label><input type="number" name="amount" min="0.01" step="0.01" placeholder="0.00" required></div><div><label>Type</label><select name="kind" id="kind"><option>Expense</option><option>Income</option></select></div></div>
+  <div class="two-col"><div><label>Category</label><select name="category"><option>Food</option><option>Travel</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Education</option><option>Salary</option><option>Other</option></select></div><div><label>Date</label><input type="date" name="tx_date" id="tx-date" required></div></div>
+  <button class="primary full">Save transaction <span>→</span></button>
+ </form></div>
+ <div class="panel category-panel"><div class="panel-heading"><div><p class="eyebrow">WHERE IT GOES</p><h3>Expense categories</h3></div><span class="round-icon">◔</span></div>
+ {% if categories %}<div class="category-list">{% for c in categories %}<div class="category-row"><div><span class="category-dot dot-{{ loop.index0 % 5 }}"></span>{{ c.category }}</div><strong>₹{{ "%.2f"|format(c.total) }}</strong></div><div class="bar-track"><div class="bar-fill" style="width: {{ (c.total / expense * 100) if expense else 0 }}%"></div></div>{% endfor %}</div>{% else %}<div class="empty-category"><span>◌</span><p>Your spending breakdown will appear here.</p></div>{% endif %}
+ </div>
+</section>
+<section class="panel history-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h3>Recent transactions</h3></div><span class="muted small">{{ rows|length }} records</span></div>
+ {% if rows %}<div class="table-wrap"><table><thead><tr><th>DESCRIPTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th></th></tr></thead><tbody>{% for row in rows %}<tr><td><span class="transaction-symbol {{ 'income-symbol' if row.kind == 'Income' else '' }}">{{ '↙' if row.kind == 'Income' else '↗' }}</span><strong>{{ row.title }}</strong></td><td><span class="tag">{{ row.category }}</span></td><td class="muted">{{ row.tx_date }}</td><td class="{{ 'positive' if row.kind == 'Income' else 'negative' }}"><strong>{{ '+' if row.kind == 'Income' else '−' }}₹{{ "%.2f"|format(row.amount) }}</strong></td><td><form method="POST" action="{{ url_for('delete_transaction', transaction_id=row.id) }}" onsubmit="return confirm('Delete this transaction?')"><button class="delete-btn" title="Delete">×</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><div>✦</div><h4>No transactions yet</h4><p>Add your first income or expense to get started.</p></div>{% endif %}
+</section>
+<footer class="footer">Made for better money habits. <span>SpendWise © 2026</span></footer>
+{% endblock %}

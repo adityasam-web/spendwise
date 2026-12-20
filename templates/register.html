@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Create account | SpendWise{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="auth-art"><div class="orb"></div><p class="eyebrow">A FRESH FINANCIAL START</p><h1>Small steps.<br><em>Big savings.</em></h1><p class="art-copy">Build better money habits, one transaction at a time.</p><div class="mini-card"><span>Your next chapter</span><strong>Starts right here ✦</strong><div class="fake-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div class="auth-form"><p class="eyebrow">GET STARTED</p><h2>Create your account</h2><p class="muted">Set up your personal finance space.</p>
+<form method="POST"><label>Full name</label><input name="name" placeholder="Your name" required><label>Email address</label><input type="email" name="email" placeholder="you@example.com" required><label>Password</label><input type="password" name="password" minlength="6" placeholder="At least 6 characters" required><button class="primary full">Create account <span>→</span></button></form>
+<p class="switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p></div></section>
+{% endblock %}
